@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reactivity Series – Spec 2.15</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Trebuchet MS",Verdana,sans-serif;background:#fff7e6;color:#1d1b3a;font-size:20px;line-height:1.45}
+header{background:linear-gradient(120deg,#ff3d81,#ff9f1c,#ffd60a);padding:26px 18px;text-align:center;color:#1d1b3a}
+header h1{margin:0;font-size:2.2rem}
+header p{margin:6px 0 0;font-size:1.1rem;font-weight:bold}
+section{max-width:900px;margin:22px auto;padding:22px;border-radius:24px;border:5px solid;background:#fff}
+h2{margin:0 0 10px;font-size:1.7rem}
+.s1{border-color:#00b4d8}.s2{border-color:#8338ec}.s3{border-color:#06d6a0}
+.s1 h2{color:#0077b6}.s2 h2{color:#8338ec}.s3 h2{color:#058c6a}
+button{font:inherit;font-weight:bold;border:none;border-radius:14px;padding:10px 16px;margin:4px;cursor:pointer;color:#fff;background:#8338ec}
+button:hover{filter:brightness(1.1)}
+.tabs button{background:#ffb703;color:#1d1b3a}.tabs button.on{background:#ef476f;color:#fff}
+.stage{display:flex;gap:18px;align-items:flex-end;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.beaker{position:relative;width:200px;height:230px;border:6px solid #1d1b3a;border-top:none;border-radius:0 0 30px 30px;overflow:hidden;background:#f0fbff}
+.liq{position:absolute;left:0;right:0;bottom:0;height:75%;transition:background .4s}
+.metal{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:74px;height:34px;border-radius:10px;font-weight:bold;display:flex;align-items:center;justify-content:center;color:#1d1b3a;z-index:3;box-shadow:inset 0 -5px 0 rgba(0,0,0,.2);transition:width 3s,opacity 3s}
+.bub{position:absolute;border-radius:50%;background:rgba(255,255,255,.85);border:2px solid #fff;z-index:2;animation:up 1.6s linear forwards}
+@keyframes up{to{transform:translateY(-190px);opacity:0}}
+.info{flex:1;min-width:240px;background:#fff3b0;border-radius:18px;padding:14px;font-weight:bold}
+.bar{height:22px;background:#ddd;border-radius:11px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#06d6a0,#ffd60a,#ef476f);width:0;transition:width .5s}
+.pool,.slots{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.chip{padding:10px 16px;border-radius:14px;font-weight:bold;cursor:grab;user-select:none;border:3px solid #1d1b3a;font-size:1.05rem}
+.chip.sel{outline:5px solid #ef476f}
+.slots{flex-direction:column}
+.slot{min-height:54px;border:4px dashed #8338ec;border-radius:14px;padding:6px 10px;display:flex;align-items:center;gap:10px;background:#f6edff}
+.slot b{background:#8338ec;color:#fff;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;flex:none}
+.slot.ok{background:#d8f8e8;border-color:#06d6a0}.slot.bad{background:#ffe0e6;border-color:#ef476f}
+.end{display:flex;justify-content:space-between;font-weight:bold;color:#ef476f}
+.msg{font-weight:bold;margin:8px 0;font-size:1.1rem}
+.opt{display:block;width:100%;text-align:left;background:#e0f7ef;color:#1d1b3a;border:3px solid #06d6a0;margin:8px 0;font-size:1.05rem}
+.opt.right{background:#06d6a0}.opt.wrong{background:#ef476f;color:#fff;border-color:#ef476f}
+.fb{font-weight:bold;padding:10px;border-radius:12px;margin-top:8px}
+.fb.g{background:#d8f8e8;color:#05684f}.fb.r{background:#ffe0e6;color:#a1123a}
+.score{font-size:2.4rem;text-align:center;font-weight:bold;color:#8338ec}
+footer{text-align:center;padding:18px;font-size:.9rem;font-weight:bold}
+</style></head><body>
+<header><h1>⚡ The Reactivity Series</h1><p>Edexcel IGCSE Chemistry 4CH1 · Spec 2.15 · Arrange metals using their reactions with water and dilute acid</p></header>
+
+<section class="s1">
+<h2>1️⃣ Watch: How fast does it fizz?</h2>
+<p>Key idea: <b>the more reactive the metal, the faster it makes hydrogen bubbles.</b> Pick a liquid, pick a metal, press ▶.</p>
+<div class="tabs" id="liq"><button class="on" data-l="water">💧 Cold water</button><button data-l="acid">🧪 Dilute HCl / H₂SO₄</button></div>
+<div class="tabs" id="mets"></div>
+<div class="stage">
+<div class="beaker"><div class="liq" id="liqbg"></div><div class="metal" id="mt">Mg</div></div>
+<div class="info"><div id="txt">Choose a metal and press Play.</div><div class="bar"><i id="rate"></i></div><small>Bubble rate</small></div>
+</div>
+<button onclick="play()">▶ Play</button><button style="background:#ef476f" onclick="stopAnim()">■ Reset</button>
+</section>
+
+<section class="s2">
+<h2>2️⃣ Drag &amp; drop: Build the series</h2>
+<p>Drag each metal into the boxes, <b>most reactive at the top</b>. (On a phone: tap a metal, then tap a box.)</p>
+<div class="pool" id="pool"></div>
+<div class="end"><span>⬆ MOST REACTIVE</span></div>
+<div class="slots" id="slots"></div>
+<div class="end"><span>⬇ LEAST REACTIVE</span></div>
+<button onclick="checkOrder()">✔ Check order</button><button style="background:#ff9f1c" onclick="buildDnD()">↻ Restart</button>
+<div class="msg" id="dmsg"></div>
+</section>
+
+<section class="s3">
+<h2>3️⃣ Quiz time!</h2>
+<div id="quiz"></div>
+</section>
+<footer>© Aasia Khawar · All rights reserved</footer>
+
+<script>
+const M=[
+{s:"K",n:"Potassium",c:"#c77dff",lvl:6,w:"Reacts violently with cold water, hydrogen burns with a lilac flame.",a:"Explosive – far too dangerous to test!"},
+{s:"Na",n:"Sodium",c:"#ffd60a",lvl:5,w:"Fizzes quickly, melts into a ball and darts about.",a:"Explosive – too dangerous to test!"},
+{s:"Ca",n:"Calcium",c:"#ff9f1c",lvl:4,w:"Steady fizzing; solution turns cloudy white (calcium hydroxide).",a:"Very vigorous fizzing, fast hydrogen."},
+{s:"Mg",n:"Magnesium",c:"#9bf6ff",lvl:3,w:"Almost no reaction with cold water; reacts with steam.",a:"Rapid fizzing, metal disappears quickly."},
+{s:"Zn",n:"Zinc",c:"#b0c4de",lvl:2,w:"No reaction with cold water; reacts slowly with steam.",a:"Moderate, steady fizzing."},
+{s:"Fe",n:"Iron",c:"#a9a9a9",lvl:1,w:"No reaction with cold water; reacts very slowly with steam.",a:"Very slow fizzing."},
+{s:"Cu",n:"Copper",c:"#e07a3f",lvl:0,w:"No reaction with water.",a:"No reaction – no bubbles."}];
+let liq="water",cur=M[3],timer=null;
+const $=id=>document.getElementById(id);
+// Section 1
+$("mets").innerHTML=M.map((m,i)=>`<button data-i="${i}" ${i==3?'class="on"':''}>${m.s}</button>`).join("");
+$("mets").onclick=e=>{if(e.target.dataset.i==null)return;cur=M[e.target.dataset.i];[...$("mets").children].forEach(b=>b.classList.toggle("on",b==e.target));stopAnim()};
+$("liq").onclick=e=>{if(!e.target.dataset.l)return;liq=e.target.dataset.l;[...$("liq").children].forEach(b=>b.classList.toggle("on",b==e.target));stopAnim()};
+function rateOf(){const l=cur.lvl;if(liq=="water")return l>=4?l-1:(l==3?0.4:0);return l>=3?(l>=5?6:l+1):l==0?0:l}
+function stopAnim(){clearInterval(timer);timer=null;const m=$("mt");m.textContent=cur.s;m.style.background=cur.c;m.style.width="74px";m.style.opacity=1;$("liqbg").style.background=liq=="water"?"#8ad8ff":"#fff0a0";$("rate").style.width="0";$("txt").textContent="Choose a metal and press Play.";document.querySelectorAll(".bub").forEach(b=>b.remove())}
+function play(){stopAnim();const r=rateOf(),m=$("mt");m.style.width=r>3?"20px":"74px";m.style.opacity=r>3?.3:1;
+$("rate").style.width=(r/6*100)+"%";
+$("txt").innerHTML=`<b>${cur.n} + ${liq=="water"?"cold water":"dilute acid"}</b><br>${liq=="water"?cur.w:cur.a}<br>${r>0?"Hydrogen gas is made: metal + "+(liq=="water"?"water → metal hydroxide":"acid → salt")+" + H₂":"No hydrogen made."}`;
+if(r<=0)return;timer=setInterval(()=>{const b=document.createElement("div");b.className="bub";const s=6+Math.random()*10;b.style.cssText=`width:${s}px;height:${s}px;left:${60+Math.random()*80}px;bottom:30px`;document.querySelector(".beaker").appendChild(b);setTimeout(()=>b.remove(),1600)},Math.max(40,520/r))}
+stopAnim();
+// Section 2
+let sel=null;
+function mk(m){const d=document.createElement("div");d.className="chip";d.textContent=m.s+" – "+m.n;d.style.background=m.c;d.draggable=true;d.dataset.s=m.s;
+d.ondragstart=e=>{e.dataTransfer.setData("t",m.s);sel=d};d.onclick=()=>{document.querySelectorAll(".chip").forEach(c=>c.classList.remove("sel"));sel=d;d.classList.add("sel")};return d}
+function drop(slot){if(!sel)return;const old=slot.querySelector(".chip");if(old)$("pool").appendChild(old);slot.appendChild(sel);sel.classList.remove("sel");sel=null;slot.className="slot"}
+function buildDnD(){$("dmsg").textContent="";$("pool").innerHTML="";$("slots").innerHTML="";
+[...M].sort(()=>Math.random()-.5).forEach(m=>$("pool").appendChild(mk(m)));
+M.forEach((_,i)=>{const s=document.createElement("div");s.className="slot";s.innerHTML=`<b>${i+1}</b>`;s.onclick=()=>drop(s);s.ondragover=e=>e.preventDefault();s.ondrop=e=>{e.preventDefault();const el=document.querySelector(`.chip[data-s="${e.dataTransfer.getData("t")}"]`);if(el){sel=el;drop(s)}};$("slots").appendChild(s)});
+$("pool").ondragover=e=>e.preventDefault();$("pool").ondrop=e=>{e.preventDefault();const el=document.querySelector(`.chip[data-s="${e.dataTransfer.getData("t")}"]`);if(el)$("pool").appendChild(el)}}
+function checkOrder(){let ok=0;[...$("slots").children].forEach((s,i)=>{const c=s.querySelector(".chip");const good=c&&c.dataset.s==M[i].s;s.className="slot "+(good?"ok":"bad");if(good)ok++});
+$("dmsg").textContent=ok==7?"🎉 Perfect! K, Na, Ca, Mg, Zn, Fe, Cu – most to least reactive.":`You have ${ok}/7 in the right place. Hint: think about which metals fizz fastest.`}
+buildDnD();
+// Section 3
+const Q=[
+{q:"Which metal reacts with cold water, giving steady fizzing and a cloudy solution?",o:["Calcium","Copper","Iron","Zinc"],a:0,e:"Calcium reacts steadily with cold water making calcium hydroxide. Copper, iron and zinc do not react with cold water."},
+{q:"Which gas is made when a reactive metal reacts with dilute acid?",o:["Oxygen","Carbon dioxide","Hydrogen","Chlorine"],a:2,e:"Metal + acid → salt + hydrogen. It gives a squeaky pop with a lit splint."},
+{q:"Which is the correct order, most reactive first?",o:["Zn, Mg, Fe, Cu","Mg, Zn, Fe, Cu","Cu, Fe, Zn, Mg","Fe, Mg, Cu, Zn"],a:1,e:"Magnesium fizzes fastest in acid, then zinc, then iron. Copper does not react."},
+{q:"Copper is added to dilute hydrochloric acid. What do you see?",o:["Rapid fizzing","Slow fizzing","Explosion","No reaction"],a:3,e:"Copper is below hydrogen in reactivity so it does not react with dilute acid."},
+{q:"Why is it unsafe to add potassium to dilute acid in school?",o:["It is too unreactive","It reacts explosively","It dissolves quietly","It turns into copper"],a:1,e:"Potassium is very high in the series, so the reaction is violent and dangerous."}];
+let qi=0,sc=0;
+function showQ(){const x=Q[qi];$("quiz").innerHTML=`<div class="msg">Question ${qi+1} of 5</div><div class="msg">${x.q}</div>`+x.o.map((t,i)=>`<button class="opt" onclick="ans(${i},this)">${t}</button>`).join("")+'<div id="fb"></div>'}
+function ans(i,b){const x=Q[qi];document.querySelectorAll(".opt").forEach((o,k)=>{o.disabled=true;if(k==x.a)o.classList.add("right")});
+const g=i==x.a;if(g)sc++;else b.classList.add("wrong");
+$("fb").innerHTML=`<div class="fb ${g?"g":"r"}">${g?"✅ Correct! ":"❌ Not quite. "}${x.e}</div><button onclick="nextQ()">${qi==4?"See my score":"Next ➜"}</button>`}
+function nextQ(){qi++;if(qi<5)return showQ();
+$("quiz").innerHTML=`<div class="score">${sc} / 5</div><div class="msg" style="text-align:center">${sc==5?"🏆 Brilliant! Reactivity expert!":sc>=3?"👏 Good work! Revisit the animation for any you missed.":"💪 Keep practising – replay the animation and try again!"}</div><div style="text-align:center"><button onclick="qi=0;sc=0;showQ()">↻ Try again</button></div>`}
+showQ();
+</script></body></html>
